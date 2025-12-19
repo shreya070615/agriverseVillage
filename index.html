@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AgriVerse – Digital Twin Village</title>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #87ceeb;
+  }
+  #title {
+    position: absolute;
+    top: 10px;
+    left: 15px;
+    color: #000;
+    font-family: Arial;
+    font-size: 20px;
+    z-index: 10;
+  }
+</style>
+</head>
+
+<body>
+<div id="title">🌾 AgriVerse – Digital Twin Village</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/loaders/GLTFLoader.js"></script>
+
+<script>
+/* =======================
+   BASIC SETUP
+======================= */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+const camera = new THREE.PerspectiveCamera(
+  60,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.set(0, 15, 30);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+
+/* =======================
+   CONTROLS
+======================= */
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 5, 0);
+controls.update();
+
+/* =======================
+   LIGHTS
+======================= */
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+
+const sun = new THREE.DirectionalLight(0xffffff, 1);
+sun.position.set(50, 50, 25);
+scene.add(sun);
+
+/* =======================
+   GROUND (IMPORTANT)
+======================= */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(200, 200),
+  new THREE.MeshStandardMaterial({ color: 0x4caf50 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = 0;
+scene.add(ground);
+
+/* =======================
+   MODEL LOADER
+======================= */
+const loader = new THREE.GLTFLoader();
+
+function loadModel(path, scale, x, z) {
+  loader.load(
+    path,
+    (gltf) => {
+      const model = gltf.scene;
+      model.scale.set(scale, scale, scale);
+      model.position.set(x, 0, z);
+      scene.add(model);
+      console.log("Loaded:", path);
+    },
+    undefined,
+    (error) => {
+      console.error("Error loading", path, error);
+    }
+  );
+}
+
+/* =======================
+   LOAD YOUR REAL ASSETS
+======================= */
+loadModel("models/farmhouse.glb", 2, -10, -10);
+loadModel("models/farmer.glb", 1.5, 0, 0);
+loadModel("models/cow.glb", 1.5, 5, -5);
+loadModel("models/tractor.glb", 2, 10, 5);
+loadModel("models/crops.glb", 2, -5, 10);
+loadModel("models/soil.glb", 2, 5, 10);
+loadModel("models/farm.glb", 2, 0, -15);
+
+/* =======================
+   ANIMATION LOOP
+======================= */
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+/* =======================
+   RESIZE FIX
+======================= */
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
